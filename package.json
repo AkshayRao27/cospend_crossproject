@@ -1,0 +1,41 @@
+{
+	"name": "cospend_crossproject",
+	"version": "2026.12.0",
+	"private": true,
+	"description": "Cospend UI plugin: cross-project balances and settlement",
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"scripts": {
+		"build": "vite --mode production build",
+		"dev": "vite --mode development build",
+		"lint": "eslint src tests",
+		"stylelint": "stylelint 'src/**/*.vue'",
+		"test": "node --test tests/*.test.js"
+	},
+	"browserslist": [
+		"extends @nextcloud/browserslist-config"
+	],
+	"engines": {
+		"node": "^22",
+		"npm": "^10 || ^11 || ^12"
+	},
+	"dependencies": {
+		"@nextcloud/auth": "^2.0.0",
+		"@nextcloud/axios": "^2.0.0",
+		"@nextcloud/dialogs": "^8.0.0",
+		"@nextcloud/event-bus": "^3.0.0",
+		"@nextcloud/l10n": "^3.4.0",
+		"@nextcloud/router": "^3.0.0",
+		"@nextcloud/vue": "^9.0.0-rc.2",
+		"vue": "^3.5.17",
+		"vue-material-design-icons": "^5.1.2"
+	},
+	"devDependencies": {
+		"@nextcloud/browserslist-config": "^3.0.0",
+		"@nextcloud/eslint-config": "^9.0.1",
+		"@nextcloud/stylelint-config": "^3.0.1",
+		"@nextcloud/vite-config": "^3.0.0-beta.1",
+		"sass": "^1.54.5",
+		"vite": "^8.0.0"
+	}
+}
