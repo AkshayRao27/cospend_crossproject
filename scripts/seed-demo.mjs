@@ -7,6 +7,9 @@
 // The optional user id makes "Alice" a member with a Nextcloud account.
 // Projects demo-flat, demo-ski, demo-nyc and demo-old are deleted and created again on every run.
 
+import { Buffer } from 'node:buffer'
+import process from 'node:process'
+
 const [url, user, aliceUid] = process.argv.slice(2)
 const pass = process.env.NC_PASS
 if (!url || !user || !pass) {
@@ -22,7 +25,7 @@ async function ocs(method, path, body) {
 		body: body ? JSON.stringify(body) : undefined,
 	})
 	const j = await r.json().catch(() => null)
-	if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${JSON.stringify(j)?.slice(0, 200)}`)
+	if (!r.ok) { throw new Error(`${method} ${path}: ${r.status} ${JSON.stringify(j)?.slice(0, 200)}`) }
 	return j.ocs.data
 }
 
@@ -72,12 +75,12 @@ const PROJECTS = [
 
 const existing = new Set((await ocs('GET', '/projects')).map(p => p.id))
 for (const p of PROJECTS) {
-	if (existing.has(p.id)) await ocs('DELETE', `/projects/${p.id}`)
+	if (existing.has(p.id)) { await ocs('DELETE', `/projects/${p.id}`) }
 	await ocs('POST', '/projects', { id: p.id, name: p.name })
 	await ocs('PUT', `/projects/${p.id}`, { currencyName: p.currency })
 
 	let members = await ocs('GET', `/projects/${p.id}/members`)
-	if (!members.some(m => m.userid === user)) await ocs('POST', `/projects/${p.id}/members`, { name: user, userId: user })
+	if (!members.some(m => m.userid === user)) { await ocs('POST', `/projects/${p.id}/members`, { name: user, userId: user }) }
 	for (const name of p.members) {
 		await ocs('POST', `/projects/${p.id}/members`, name === 'Alice' && aliceUid ? { name, userId: aliceUid } : { name })
 	}
@@ -101,7 +104,7 @@ for (const p of PROJECTS) {
 			repeat: 'n',
 		})
 	}
-	if (p.archived) await ocs('PUT', `/projects/${p.id}`, { archivedTs: now })
+	if (p.archived) { await ocs('PUT', `/projects/${p.id}`, { archivedTs: now }) }
 
 	const balances = (await ocs('GET', `/projects/${p.id}`)).balance
 	const line = members.map(m => `${m.userid === user ? 'me' : m.name} ${balances[m.id]?.toFixed(2)}`).join(', ')
