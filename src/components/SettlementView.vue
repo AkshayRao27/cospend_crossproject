@@ -103,7 +103,7 @@
 							track-by="id"
 							:label-outside="true"
 							:aria-label="t('cospend_crossproject', 'Choose currency for settlement')"
-							@input="onCurrencyChange" />
+							@update:model-value="onCurrencyChange" />
 					</div>
 
 					<!-- Settlement Type Selection
@@ -119,8 +119,7 @@
 							label="label"
 							track-by="id"
 							:label-outside="true"
-							:aria-label="t('cospend_crossproject', 'Choose settlement type')"
-							@input="onSettlementTypeChange" />
+							:aria-label="t('cospend_crossproject', 'Choose settlement type')" />
 					</div>
 				</div>
 
@@ -296,7 +295,7 @@
 												:label="t('cospend_crossproject', 'Settlement date and time')"
 												type="datetime"
 												format="yyyy-MM-dd HH:mm"
-												@input="setProjectOptionalField(project.id, 'datetime', $event)" />
+												@update:model-value="setProjectOptionalField(project.id, 'datetime', $event)" />
 										</div>
 
 										<!-- Payment Mode Selection -->
@@ -315,7 +314,7 @@
 												track-by="id"
 												:label-outside="true"
 												:aria-label="t('cospend_crossproject', 'Choose payment mode')"
-												@input="setProjectOptionalField(project.id, 'paymentMode', $event)" />
+												@update:model-value="setProjectOptionalField(project.id, 'paymentMode', $event)" />
 										</div>
 									</div>
 
@@ -751,24 +750,10 @@ export default {
 		 * @param {string|object} currency - The selected currency from NcSelect
 		 */
 		onCurrencyChange(currency) {
-			this.selectedCurrency = currency // Keep full object for NcSelect binding
+			// the reset clears the currency too, so set it afterwards
 			this.resetSettlementState()
-		},
-
-		/**
-		 * Handle settlement type selection (full vs partial)
-		 * Switches between different settlement modes
-		 * @param {string|object} option - The settlement type option from NcSelect
-		 */
-		onSettlementTypeChange(option) {
-			const optionId = typeof option === 'string' ? option : option?.id
-			this.settlementTypeOption = option // Keep full object for NcSelect binding
-
-			if (optionId === 'partial') {
-				this.enablePartialSettlement()
-			} else {
-				this.disablePartialSettlement()
-			}
+			this.selectedCurrency = currency
+			this.settlementTypeOption = this.settlementTypeOptions[0]
 		},
 
 		// ============================================
