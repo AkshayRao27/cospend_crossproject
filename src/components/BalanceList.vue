@@ -475,13 +475,15 @@ export default {
 					}
 					case 'balance':
 					default: {
-						const maxBalanceA = Math.max(...Object.values(a.currencyBalances).map(cb => Math.abs(cb.totalBalance)))
-						const maxBalanceB = Math.max(...Object.values(b.currencyBalances).map(cb => Math.abs(cb.totalBalance)))
+						// in cents, so float noise cannot hide a tie from the name tie-break below
+						const maxBalanceA = Math.max(...Object.values(a.currencyBalances).map(cb => Math.round(Math.abs(cb.totalBalance) * 100)))
+						const maxBalanceB = Math.max(...Object.values(b.currencyBalances).map(cb => Math.round(Math.abs(cb.totalBalance) * 100)))
 						compareValue = maxBalanceA - maxBalanceB
 						break
 					}
 				}
-				return this.personSortOrder === 'asc' ? compareValue : -compareValue
+				return (this.personSortOrder === 'asc' ? compareValue : -compareValue)
+					|| a.member.name.localeCompare(b.member.name)
 			})
 			return sortedPersons
 		},
