@@ -101,6 +101,8 @@ const list = (page) => page.locator('cospend-plugin-crossproject-list').first()
 const main = (page) => page.locator('cospend-plugin-crossproject-main').first()
 const card = (page, name, scope = list(page)) => scope.locator('.person-card').filter({ has: page.locator('.person-name', { hasText: name }) }).first()
 async function glide(page, locator) {
+	await locator.scrollIntoViewIfNeeded()
+	await page.waitForTimeout(300)
 	const b = await locator.boundingBox()
 	await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 25 })
 	await page.waitForTimeout(250)
@@ -153,7 +155,7 @@ seed()
 	await ctx.close()
 }
 
-// settle.gif: the settlement flow, recorded
+// settle.gif: the settlement flow, recorded and played back at 1.5 times the speed
 const writes = []
 const videoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xp-video-'))
 {
@@ -171,6 +173,8 @@ const videoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xp-video-'))
 	await page.waitForTimeout(1500)
 	await glide(page, card(page, 'Bob').getByRole('button', { name: /^Settle$/ }))
 	await page.waitForTimeout(2500)
+	await glide(page, main(page).locator('.project-preview').first().getByRole('button', { name: 'Additional details' }))
+	await page.waitForTimeout(2500)
 	await glide(page, main(page).getByRole('button', { name: 'Create settlement' }))
 	await page.waitForTimeout(2500)
 	await glide(page, main(page).getByRole('button', { name: /Create the settlement as shown/ }))
@@ -180,7 +184,7 @@ const videoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xp-video-'))
 	const video = await page.video().path()
 	await ctx.close()
 	execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start), '-i', video,
-		'-vf', 'fps=12,scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
+		'-vf', 'setpts=PTS/1.5,fps=12,scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
 		'-loop', '0', `${OUT}/settle.gif`])
 }
 fs.rmSync(videoDir, { recursive: true, force: true })
