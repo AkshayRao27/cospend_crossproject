@@ -2087,6 +2087,8 @@ font-size: 14px;
 
 					.optional-fields-row {
 						display: flex;
+						// NcSelect's 260px min-width: wrap to one column when two do not fit
+						flex-wrap: wrap;
 						gap: 12px;
 						align-items: flex-end;
 
@@ -2096,7 +2098,7 @@ font-size: 14px;
 						}
 
 						> .optional-field {
-							flex: 1;
+							flex: 1 1 260px;
 							min-width: 0;
 						}
 					}

@@ -19,4 +19,5 @@ Compared with the view built into the fork:
 - The date and payment mode chosen for a settlement are used. The fork's form ignored both and created the bills with the current time and no payment mode
 - Switching the settlement currency resets the form for the new currency instead of keeping the old one's amounts
 - Choosing "Balances by people" as the first section sticks after a reload. The fork read the saved setting back as "Balance summary"
+- In a narrow settlement pane the date and payment mode fields sit one above the other instead of running past the edge of the card
 - People with the same balance are listed by name. Their order used to change from one load to the next
