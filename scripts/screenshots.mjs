@@ -104,8 +104,8 @@ async function glide(page, locator) {
 	await locator.scrollIntoViewIfNeeded()
 	await page.waitForTimeout(300)
 	const b = await locator.boundingBox()
-	await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 25 })
-	await page.waitForTimeout(250)
+	await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 18 })
+	await page.waitForTimeout(150)
 	await page.mouse.down()
 	await page.mouse.up()
 }
@@ -124,6 +124,9 @@ seed()
 	await card(page, 'Bob').getByText(/Show 3 projects/).click()
 	await card(page, 'Bob').getByRole('button', { name: /^Settle$/ }).click()
 	await page.waitForTimeout(1500)
+	await pick(page, main(page).locator('#settlement-currency').locator('xpath=..'), 'EUR')
+	await page.mouse.move(5, 500)
+	await page.waitForTimeout(600)
 	await page.screenshot({ path: `${OUT}/settlement.png` })
 	await ctx.close()
 }
@@ -155,7 +158,7 @@ seed()
 	await ctx.close()
 }
 
-// settle.gif: the settlement flow, recorded and played back at 1.5 times the speed
+// settle.gif: the settlement flow, recorded and played back at twice the speed
 const writes = []
 const videoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xp-video-'))
 {
@@ -168,23 +171,36 @@ const videoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xp-video-'))
 	})
 	await page.mouse.move(900, 500)
 	const start = (Date.now() - t0) / 1000
-	await page.waitForTimeout(1200)
+	await page.waitForTimeout(700)
 	await glide(page, card(page, 'Bob').getByText(/Show 3 projects/))
-	await page.waitForTimeout(1500)
+	await page.waitForTimeout(900)
 	await glide(page, card(page, 'Bob').getByRole('button', { name: /^Settle$/ }))
-	await page.waitForTimeout(2500)
-	await glide(page, main(page).locator('.project-preview').first().getByRole('button', { name: 'Additional details' }))
-	await page.waitForTimeout(2500)
+	await page.waitForTimeout(900)
+	// the form opens in whichever of Bob's currencies comes first, so choose EUR on screen
+	await glide(page, main(page).locator('#settlement-currency').locator('xpath=..').locator('.vs__dropdown-toggle'))
+	await page.waitForTimeout(450)
+	await glide(page, page.locator('.vs__dropdown-option:visible').filter({ hasText: 'EUR' }).first())
+	await page.waitForTimeout(1100)
+	const row = main(page).locator('.project-preview').first()
+	await glide(page, row.getByRole('button', { name: 'Additional details' }))
+	await page.waitForTimeout(700)
+	await glide(page, row.locator('.optional-field').filter({ hasText: 'Payment mode' }).locator('.vs__dropdown-toggle'))
+	await page.waitForTimeout(450)
+	await glide(page, page.locator('.vs__dropdown-option:visible').filter({ hasText: 'Transfer' }).first())
+	await page.waitForTimeout(450)
+	await glide(page, row.locator('textarea'))
+	await page.keyboard.type('Settled up, thanks!', { delay: 35 })
+	await page.waitForTimeout(900)
 	await glide(page, main(page).getByRole('button', { name: 'Create settlement' }))
-	await page.waitForTimeout(2500)
+	await page.waitForTimeout(1600)
 	await glide(page, main(page).getByRole('button', { name: /Create the settlement as shown/ }))
-	await page.waitForTimeout(1500)
+	await page.waitForTimeout(900)
 	await page.mouse.move(950, 650, { steps: 20 })
-	await page.waitForTimeout(3000)
+	await page.waitForTimeout(4500)
 	const video = await page.video().path()
 	await ctx.close()
 	execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start), '-i', video,
-		'-vf', 'setpts=PTS/1.5,fps=12,scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
+		'-vf', 'setpts=PTS/2,fps=12,scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
 		'-loop', '0', `${OUT}/settle.gif`])
 }
 fs.rmSync(videoDir, { recursive: true, force: true })
