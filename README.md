@@ -8,6 +8,8 @@ A plugin for [Cospend](https://github.com/julien-nc/cospend-nc) that aggregates 
 
 It started as a feature of [my Cospend fork](https://github.com/AkshayRao27/cospend-nc) (which I created because Splitwise enshitified to the point of being unusable), and is now a standalone plugin that works with stock Cospend from the Nextcloud app store thanks to Cospend's plugin system.
 
+![Settling with Bob in euros: he owes you in the flat share and you owe him from the ski trip, so one settlement clears both projects](screenshots/settlement.png)
+
 ## Contribute
 
 I work on this app in my spare time. If this app helped you cancel a recurring subscription fee, do consider supporting it! It's entirely optional.
@@ -33,6 +35,8 @@ There is no support and no warranty.
 Cospend's navigation gets a **Cross-project balances** button. The button opens an interface that lists everyone you have an open balance with and their total, grouped by currency, with a summary of what you owe and are owed per currency. You can expand a person to see the amount from each project.
 
 Pick a person and hit **Settle**. The app creates one reimbursement bill in each project where the two of you have a balance in the chosen currency, for that project's amount. You can settle the full amount or only part of it, change how much goes to each project, and set the date, the payment mode and add a comment.
+
+![Settling up with Bob, from the list of balances to the confirmation](screenshots/settle.gif)
 
 Cospend's settings dialog gets a **Cumulative balances** section, where you choose which section comes first, whether the per-project details start collapsed, and how both lists are sorted.
 
@@ -73,7 +77,7 @@ npm run lint
 npm run stylelint
 ```
 
-`scripts/package-release.sh` builds the release archive from the committed files only.
+`scripts/package-release.sh` builds the release archive from the committed files only. `scripts/seed-demo.mjs` fills a test instance with demo projects, and `scripts/screenshots.mjs` uses them to make the images in `screenshots/`.
 
 ## Reporting bugs
 

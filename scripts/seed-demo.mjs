@@ -5,7 +5,7 @@
 // Create demo projects and bills for trying the app out and for screenshots.
 // Usage: NC_PASS=... node scripts/seed-demo.mjs <nextcloud url> <user> [alice user id]
 // The optional user id makes "Alice" a member with a Nextcloud account.
-// Projects demo-flat, demo-ski, demo-nyc and demo-old are deleted and created again on every run.
+// Projects demo-flat, demo-ski, demo-nyc, demo-london and demo-old are deleted and created again on every run.
 
 import { Buffer } from 'node:buffer'
 import process from 'node:process'
@@ -33,27 +33,30 @@ const DAY = 86400
 const now = Math.floor(Date.now() / 1000)
 
 const PROJECTS = [
+	// In every project the other members' balances point the opposite way to mine, so each amount the
+	// plugin shows really is between me and that person (see "What counts" in the README).
 	{
 		id: 'demo-flat', name: 'Flat share', currency: 'EUR',
-		members: ['Alice', 'Bob', 'Clara'],
+		members: ['Alice', 'Bob'],
 		bills: [
-			['Groceries', 'Bob', 86.40, '*', 24, 'Grocery', 'Credit card'],
 			['Electricity', 'me', 120.00, '*', 20, 'Bill', 'Transfer'],
-			['Internet', 'Clara', 45.00, '*', 18, 'Bill', 'Transfer'],
-			['Groceries', 'Alice', 62.10, '*', 12, 'Grocery', 'Cash'],
-			['Cleaning supplies', 'Bob', 23.50, '*', 8, 'Shopping', 'Cash'],
-			['Pizza night', 'Bob', 54.00, ['me', 'Bob', 'Clara'], 3, 'Restaurant', 'Credit card'],
+			['Internet', 'me', 45.00, '*', 18, 'Bill', 'Transfer'],
+			['Groceries', 'Alice', 62.10, '*', 16, 'Grocery', 'Cash'],
+			['Groceries', 'Bob', 48.30, '*', 12, 'Grocery', 'Credit card'],
+			['Groceries', 'me', 71.40, '*', 6, 'Grocery', 'Credit card'],
+			['Cleaning supplies', 'Alice', 23.50, '*', 3, 'Shopping', 'Cash'],
 		],
 	},
 	{
 		id: 'demo-ski', name: 'Ski trip', currency: 'EUR',
 		members: ['Bob', 'Clara', 'Dan'],
 		bills: [
-			['Fuel', 'Bob', 78.40, '*', 41, 'Transport', 'Credit card'],
-			['Chalet', 'Dan', 640.00, '*', 40, 'Accommodation', 'Transfer'],
-			['Ski passes', 'me', 312.00, '*', 39, 'Sport', 'Credit card'],
-			['Fondue dinner', 'Clara', 136.00, '*', 38, 'Restaurant', 'Cash'],
-			['Après-ski', 'Bob', 48.00, ['me', 'Bob', 'Dan'], 38, 'Bar/Party', 'Cash'],
+			['Chalet', 'Dan', 640.00, '*', 41, 'Accommodation', 'Transfer'],
+			['Ski passes', 'Bob', 336.00, '*', 40, 'Sport', 'Credit card'],
+			['Fuel', 'Bob', 78.40, '*', 40, 'Transport', 'Credit card'],
+			['Ski rental', 'Clara', 260.00, '*', 40, 'Sport', 'Credit card'],
+			['Fondue dinner', 'Clara', 184.00, '*', 39, 'Restaurant', 'Cash'],
+			['Après-ski', 'me', 60.00, '*', 38, 'Bar/Party', 'Cash'],
 		],
 	},
 	{
@@ -63,6 +66,17 @@ const PROJECTS = [
 			['Hotel', 'Bob', 890.00, '*', 60, 'Accommodation', 'Credit card'],
 			['Broadway tickets', 'me', 240.00, '*', 58, 'Excursion/Culture', 'Online service'],
 			['Dinner', 'Bob', 112.00, '*', 57, 'Restaurant', 'Credit card'],
+			['Yellow cab', 'me', 38.00, '*', 57, 'Transport', 'Cash'],
+		],
+	},
+	{
+		id: 'demo-london', name: 'London weekend', currency: 'GBP',
+		members: ['Alice', 'Clara'],
+		bills: [
+			['Train tickets', 'me', 186.00, '*', 30, 'Transport', 'Online service'],
+			['Hotel', 'me', 340.00, '*', 30, 'Accommodation', 'Credit card'],
+			['Pub dinner', 'Clara', 96.00, '*', 29, 'Restaurant', 'Credit card'],
+			['Museum shop', 'Alice', 42.00, '*', 29, 'Shopping', 'Cash'],
 		],
 	},
 	{
@@ -73,6 +87,9 @@ const PROJECTS = [
 	},
 ]
 
+const me = (await (await fetch(`${url}/ocs/v2.php/cloud/user?format=json`, { headers: { Authorization: auth, 'OCS-APIRequest': 'true' } })).json()).ocs.data
+const myName = me['display-name'] || user
+
 const existing = new Set((await ocs('GET', '/projects')).map(p => p.id))
 for (const p of PROJECTS) {
 	if (existing.has(p.id)) { await ocs('DELETE', `/projects/${p.id}`) }
@@ -80,7 +97,7 @@ for (const p of PROJECTS) {
 	await ocs('PUT', `/projects/${p.id}`, { currencyName: p.currency })
 
 	let members = await ocs('GET', `/projects/${p.id}/members`)
-	if (!members.some(m => m.userid === user)) { await ocs('POST', `/projects/${p.id}/members`, { name: user, userId: user }) }
+	if (!members.some(m => m.userid === user)) { await ocs('POST', `/projects/${p.id}/members`, { name: myName, userId: user }) }
 	for (const name of p.members) {
 		await ocs('POST', `/projects/${p.id}/members`, name === 'Alice' && aliceUid ? { name, userId: aliceUid } : { name })
 	}

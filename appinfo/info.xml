@@ -16,6 +16,9 @@
 	<website>https://github.com/AkshayRao27/cospend_crossproject</website>
 	<bugs>https://github.com/AkshayRao27/cospend_crossproject/issues</bugs>
 	<repository type="git">https://github.com/AkshayRao27/cospend_crossproject.git</repository>
+	<screenshot>https://raw.githubusercontent.com/AkshayRao27/cospend_crossproject/main/screenshots/settlement.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/AkshayRao27/cospend_crossproject/main/screenshots/details.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/AkshayRao27/cospend_crossproject/main/screenshots/phone.png</screenshot>
 	<donation title="Support me on Ko-fi" type="other">https://ko-fi.com/akshay27</donation>
 	<donation title="Buy me a coffee" type="other">https://buymeacoffee.com/akshay27</donation>
 	<donation title="Donate with PayPal" type="paypal">https://www.paypal.com/donate/?hosted_button_id=EAR8B3LZK793A</donation>
