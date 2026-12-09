@@ -1,0 +1,20 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Akshay Rao
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions use calendar versioning, `YYYY.M.N` (year, month, release within that month), the same as [my Cospend fork](https://github.com/AkshayRao27/cospend-nc).
+
+## 2026.12.0 (unreleased)
+
+First release. The cross-project balances view and settlement from my Cospend fork (up to 2026.10.x), moved to the plugin system that Cospend 4.4.0 introduced, so they work with stock Cospend.
+
+### Fixed
+
+Compared with the view built into the fork:
+
+- The date and payment mode chosen for a settlement are used. The fork's form ignored both and created the bills with the current time and no payment mode
+- Switching the settlement currency resets the form for the new currency instead of keeping the old one's amounts
+- Choosing "Balances by people" as the first section sticks after a reload. The fork read the saved setting back as "Balance summary"
+- People with the same balance are listed by name. Their order used to change from one load to the next

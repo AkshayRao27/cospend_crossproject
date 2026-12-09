@@ -13,8 +13,13 @@
 	<author>Akshay Rao</author>
 	<namespace>CospendCrossProject</namespace>
 	<category>organization</category>
-	<bugs>https://github.com/AkshayRao27/cospend-nc/issues</bugs>
+	<website>https://github.com/AkshayRao27/cospend_crossproject</website>
+	<bugs>https://github.com/AkshayRao27/cospend_crossproject/issues</bugs>
+	<repository type="git">https://github.com/AkshayRao27/cospend_crossproject.git</repository>
+	<donation title="Support me on Ko-fi" type="other">https://ko-fi.com/akshay27</donation>
+	<donation title="Buy me a coffee" type="other">https://buymeacoffee.com/akshay27</donation>
+	<donation title="Donate with PayPal" type="paypal">https://www.paypal.com/donate/?hosted_button_id=EAR8B3LZK793A</donation>
 	<dependencies>
-		<nextcloud min-version="33" max-version="36"/>
+		<nextcloud min-version="34" max-version="36"/>
 	</dependencies>
 </info>
