@@ -8,6 +8,8 @@
 // It reads the per-project balances Cospend already computed, so "only consider past bills"
 // and every other balance rule stays Cospend's.
 
+import { normalizeCurrency } from './currency.js'
+
 const THRESHOLD = 0.01
 
 /**
@@ -54,7 +56,7 @@ export function computeCrossProjectBalances(context, userId, noCurrencyLabel) {
 		}
 		const projectId = project.id
 		const projectName = project.name
-		const projectCurrency = project.currencyname ? project.currencyname : noCurrencyLabel
+		const projectCurrency = normalizeCurrency(project.currencyname) || noCurrencyLabel
 
 		currencyTotals[projectCurrency] ??= {
 			currency: projectCurrency,

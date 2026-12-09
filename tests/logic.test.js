@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 
 import { computeCrossProjectBalances, getPersonKey, isArchived } from '../src/balances.js'
 import { buildSettlementBill, createSettlementBills, splitSettlement, CATEGORY_REIMBURSEMENT } from '../src/settle.js'
+import { normalizeCurrency } from '../src/currency.js'
 
 const t = (app, text, vars) => text.replace(/{(\w+)}/g, (_, k) => vars?.[k] ?? '')
 
@@ -228,4 +229,39 @@ test('a partial settlement is split by balance in whole numbers, the last projec
 	]
 	assert.deepEqual(amounts(splitSettlement(sameWay, 100, 50.33)), [['a', 30, true], ['b', 20.33, true]])
 	assert.deepEqual(amounts(splitSettlement(sameWay, 100, 100)), [['a', 60, true], ['b', 40, true]])
+})
+
+test('currency names that can only mean one currency become its code', () => {
+	for (const name of ['EUR', 'eur', ' EUR ', 'Euro', 'euros', '€']) {
+		assert.equal(normalizeCurrency(name, ['en']), 'EUR', name)
+	}
+	assert.equal(normalizeCurrency('Euro', ['de-AT']), 'EUR')
+	assert.equal(normalizeCurrency('US dollars', ['en']), 'USD')
+	assert.equal(normalizeCurrency('zł', ['en']), 'PLN')
+})
+
+test('names shared by several currencies, and unknown names, are kept as typed', () => {
+	for (const name of ['$', '£', '¥', 'kr', 'Monopoly money']) {
+		assert.equal(normalizeCurrency(name, ['en']), name)
+	}
+	assert.equal(normalizeCurrency('  ', ['en']), '')
+	assert.equal(normalizeCurrency(null, ['en']), '')
+})
+
+test('projects whose currency is written differently are summed as one currency', () => {
+	const pair = () => ({ 1: member(1, 'Me', 'user1'), 2: member(2, 'Target User', 'user2') })
+	const ctx = {
+		projects: {
+			a: project('a', { currency: 'EUR', balance: { 1: -10, 2: 10 } }),
+			b: project('b', { currency: 'Euro', balance: { 1: -5, 2: 5 } }),
+			c: project('c', { currency: '€', balance: { 1: 2, 2: -2 } }),
+			d: project('d', { currency: '$', balance: { 1: -1, 2: 1 } }),
+		},
+		members: { a: pair(), b: pair(), c: pair(), d: pair() },
+	}
+	const result = computeCrossProjectBalances(ctx, 'user1', 'No currency')
+	assert.deepEqual(result.currencyTotals.map(c => c.currency), ['EUR', '$'])
+	const person = result.personBalances[0]
+	assert.equal(person.currencyBalances.EUR.totalBalance, 13)
+	assert.deepEqual(person.currencyBalances.EUR.projects.map(p => p.projectId), ['a', 'b', 'c'])
 })
