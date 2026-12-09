@@ -14,6 +14,7 @@ First release. The cross-project balances view and settlement from my Cospend fo
 
 Compared with the view built into the fork:
 
+- A full settlement with someone who owes you in one project while you owe them in another clears both projects, with a bill in each direction. The fork spread the net amount over the projects in one direction, which left both of them open. A partial settlement now only uses the projects that run the same way as the total
 - The date and payment mode chosen for a settlement are used. The fork's form ignored both and created the bills with the current time and no payment mode
 - Switching the settlement currency resets the form for the new currency instead of keeping the old one's amounts
 - Choosing "Balances by people" as the first section sticks after a reload. The fork read the saved setting back as "Balance summary"

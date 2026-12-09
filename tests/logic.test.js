@@ -11,7 +11,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { computeCrossProjectBalances, getPersonKey, isArchived } from '../src/balances.js'
-import { buildSettlementBill, createSettlementBills, CATEGORY_REIMBURSEMENT } from '../src/settle.js'
+import { buildSettlementBill, createSettlementBills, splitSettlement, CATEGORY_REIMBURSEMENT } from '../src/settle.js'
 
 const t = (app, text, vars) => text.replace(/{(\w+)}/g, (_, k) => vars?.[k] ?? '')
 
@@ -193,4 +193,39 @@ test('a comment over 300 characters stops the settlement before any bill is crea
 	]), emitFn, t)
 	assert.equal(calls.length, 0)
 	assert.equal(result.failed.projectId, 's2')
+})
+
+test('a project can override the direction of the settlement', async () => {
+	const { calls, emitFn } = fakeEmit({})
+	await createSettlementBills(settleContext, settlement([
+		{ projectId: 's1', billAmount: 5, isPayment: false },
+		{ projectId: 's2', billAmount: 3 },
+	]), emitFn, t)
+	assert.deepEqual(calls.map(c => [c.payload.projectId, c.payload.bill.payer_id, c.payload.bill.owerIds]),
+		[['s1', 2, [1]], ['s2', 1, [2]]])
+})
+
+// Bob owes me 75.13 in one project and I owe him 24.80 in another: he owes me 50.33 in total
+const mixed = [
+	{ projectId: 'flat', projectName: 'Flat', balance: -75.13 },
+	{ projectId: 'ski', projectName: 'Ski', balance: 24.80 },
+	{ projectId: 'tiny', projectName: 'Tiny', balance: 0.005 },
+]
+const amounts = (split) => split.map(p => [p.id, p.amount, p.isPayment])
+
+test('a full settlement clears every project in its own direction', () => {
+	assert.deepEqual(amounts(splitSettlement(mixed, -50.33)), [['flat', 75.13, false], ['ski', 24.80, true]])
+})
+
+test('a partial settlement only touches projects running the same way as the total', () => {
+	assert.deepEqual(amounts(splitSettlement(mixed, -50.33, 30)), [['flat', 30, false]])
+})
+
+test('a partial settlement is split by balance in whole numbers, the last project takes the rest', () => {
+	const sameWay = [
+		{ projectId: 'a', projectName: 'A', balance: 60 },
+		{ projectId: 'b', projectName: 'B', balance: 40 },
+	]
+	assert.deepEqual(amounts(splitSettlement(sameWay, 100, 50.33)), [['a', 30, true], ['b', 20.33, true]])
+	assert.deepEqual(amounts(splitSettlement(sameWay, 100, 100)), [['a', 60, true], ['b', 40, true]])
 })

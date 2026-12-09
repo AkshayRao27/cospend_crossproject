@@ -12,6 +12,49 @@ export const CATEGORY_REIMBURSEMENT = -11
 export const MAX_COMMENT_LENGTH = 300
 
 /**
+ * Work out the bill for each project of a settlement with one person in one currency.
+ * A full settlement clears every project, each in its own direction, so projects where the
+ * balance runs the other way get a bill the other way. A partial one only touches the projects
+ * that run the same way as the total, so exactly the amount entered changes hands.
+ *
+ * @param {Array} projects the person's projects in that currency: { projectId, projectName, balance }
+ * @param {number} total the person's balance in that currency summed over projects (positive: the current user pays)
+ * @param {number|null} partialAmount the amount to settle, or null for a full settlement
+ * @return {Array<{id: string, name: string, originalBalance: number, amount: number, isPayment: boolean}>}
+ */
+export function splitSettlement(projects, total, partialAmount = null) {
+	const open = projects.filter((p) => Math.abs(p.balance) > 0.01)
+	const entry = (p, amount) => ({
+		id: p.projectId,
+		name: p.projectName,
+		originalBalance: Math.abs(p.balance),
+		amount,
+		isPayment: p.balance > 0,
+	})
+	if (partialAmount === null) {
+		return open.map((p) => entry(p, Math.abs(p.balance)))
+	}
+
+	const sameWay = open.filter((p) => (p.balance > 0) === (total > 0))
+	const sameWayTotal = sameWay.reduce((sum, p) => sum + Math.abs(p.balance), 0)
+	if (Math.abs(partialAmount - sameWayTotal) < 0.01) {
+		return sameWay.map((p) => entry(p, Math.abs(p.balance)))
+	}
+	// whole numbers per project, the last one takes the rest
+	let remaining = partialAmount
+	return sameWay.map((p, index) => {
+		let amount
+		if (index === sameWay.length - 1) {
+			amount = Math.round(remaining * 100) / 100
+		} else {
+			amount = Math.floor(Math.abs(p.balance) / sameWayTotal * partialAmount)
+			remaining -= amount
+		}
+		return entry(p, Math.max(0, amount))
+	})
+}
+
+/**
  * Build the bill to create in one project, or null when that project has no matching pair of
  * members (the server-side version skipped those projects too).
  *
@@ -57,7 +100,7 @@ export function buildSettlementBill(members, { currentUserId, target, isPayment,
  * server-side version did, and report which projects got a bill.
  *
  * @param {object} context the pluginContext
- * @param {object} settlement { currentUserId, target, isPayment, projectBreakdown }
+ * @param {object} settlement { currentUserId, target, isPayment, projectBreakdown }; an entry's own isPayment wins over the settlement's
  * @param {(event: string, payload: object) => void} emitFn the event bus emit function
  * @param {(app: string, text: string, vars?: object) => string} t translation function
  * @return {Promise<{created: Array<string>, skipped: Array<string>, failed: {projectId: string, error: string}|null}>}
@@ -83,7 +126,7 @@ export async function createSettlementBills(context, settlement, emitFn, t) {
 			continue
 		}
 		const members = Object.values(context.members?.[entry.projectId] ?? {})
-		const bill = buildSettlementBill(members, { currentUserId, target, isPayment, entry, now })
+		const bill = buildSettlementBill(members, { currentUserId, target, isPayment: entry.isPayment ?? isPayment, entry, now })
 		if (!bill) {
 			skipped.push(entry.projectId)
 			continue

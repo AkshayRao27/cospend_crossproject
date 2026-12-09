@@ -58,8 +58,8 @@
 								<div v-for="project in confirmationBreakdown" :key="project.id" class="project-item-summary">
 									<div class="project-item-header">
 										<span class="project-name">{{ project.name }}</span>
-										<span class="project-amount" :class="{ 'payment-amount': settlementAmount > 0, 'receive-amount': settlementAmount < 0 }">
-											{{ memoizedFormatCurrencyWithDirection(project.billAmount, selectedCurrencyCode, settlementAmount > 0) }}
+										<span class="project-amount" :class="{ 'payment-amount': project.isPayment, 'receive-amount': !project.isPayment }">
+											{{ memoizedFormatCurrencyWithDirection(project.billAmount, selectedCurrencyCode, project.isPayment) }}
 										</span>
 									</div>
 									<div v-if="project.datetime || project.paymentMode || project.comment" class="project-optional-fields">
@@ -208,7 +208,7 @@
 							<span class="project-name">{{ project.name }}</span>
 							<!-- Show debt flow info in header -->
 							<div v-if="partialSettlementConfirmed" class="debt-flow-header">
-								<span class="current-debt-header" :class="{ 'payment-debt': settlementAmount > 0, 'receive-debt': settlementAmount < 0 }">
+								<span class="current-debt-header" :class="{ 'payment-debt': project.isPayment, 'receive-debt': !project.isPayment }">
 									{{ memoizedFormatCurrency(project.originalBalance, selectedCurrencyCode) }}
 								</span>
 								<span class="arrow-header" :aria-label="t('cospend_crossproject', 'becomes')">→</span>
@@ -217,8 +217,8 @@
 									:class="{
 										settled: remainingDebt(project) <= 0,
 										reduced: remainingDebt(project) > 0,
-										'payment-remaining': settlementAmount > 0,
-										'receive-remaining': settlementAmount < 0,
+										'payment-remaining': project.isPayment,
+										'receive-remaining': !project.isPayment,
 									}"
 									:aria-label="remainingDebt(project) <= 0 ? t('cospend_crossproject', 'Debt will be settled') : t('cospend_crossproject', 'Remaining debt: {amount}', { amount: memoizedFormatCurrency(remainingDebt(project), selectedCurrencyCode) })">
 									{{ remainingDebt(project) <= 0 ? t('cospend_crossproject', 'Settled') : memoizedFormatCurrency(remainingDebt(project), selectedCurrencyCode) }}
@@ -229,14 +229,14 @@
 							<div class="amount-input-row">
 								<span v-if="!partialSettlementConfirmed"
 									class="settlement-amount"
-									:class="{ 'payment-amount': settlementAmount > 0, 'receive-amount': settlementAmount < 0 }">
-									{{ memoizedFormatCurrency(project.amount, selectedCurrencyCode) }}
+									:class="{ 'payment-amount': project.isPayment, 'receive-amount': !project.isPayment }">
+									{{ memoizedFormatCurrencyWithDirection(project.amount, selectedCurrencyCode, project.isPayment) }}
 								</span>
 								<!-- Custom amount input when partial settlement is confirmed -->
 								<div v-else class="project-input-container">
 									<label :for="`project-amount-${project.id}`"
-										:class="{ 'payment-label': settlementAmount > 0, 'receive-label': settlementAmount < 0 }">
-										{{ settlementAmount > 0 ? t('cospend_crossproject', 'You Pay:') : t('cospend_crossproject', 'You Receive:') }}
+										:class="{ 'payment-label': project.isPayment, 'receive-label': !project.isPayment }">
+										{{ project.isPayment ? t('cospend_crossproject', 'You Pay:') : t('cospend_crossproject', 'You Receive:') }}
 									</label>
 									<div class="input-and-debt-container">
 										<div class="project-input-controls">
@@ -442,7 +442,7 @@ import { getCurrentUser } from '@nextcloud/auth'
 import { useIsMobile } from '@nextcloud/vue/composables/useIsMobile'
 
 import BalanceList from './BalanceList.vue'
-import { createSettlementBills } from '../settle.js'
+import { createSettlementBills, splitSettlement } from '../settle.js'
 import { APP_ID, store } from '../store.js'
 
 export default {
@@ -576,58 +576,13 @@ export default {
 		// ============================================
 
 		/**
-		 * Calculate how settlement amount should be distributed across projects
-		 * Uses proportional distribution based on project balance amounts
-		 * Returns array of project objects with calculated settlement amounts
+		 * The bill per project, from splitSettlement() in settle.js
 		 */
 		projectBreakdown() {
 			if (!this.currentSettlementPerson || !this.selectedCurrencyCode) { return [] }
-
-			// Get projects for this currency
-			const projects = this.currentSettlementPerson.projects
-				.filter(p => p.currency === this.selectedCurrencyCode && Math.abs(p.balance) > 0.01)
-
-			if (projects.length === 0) { return [] }
-
-			const totalAmount = this.isPartialSettlement ? this.partialAmount : Math.abs(this.settlementAmount)
-			const totalProjectBalance = projects.reduce((sum, p) => sum + Math.abs(p.balance), 0)
-
-			if (Math.abs(totalAmount - totalProjectBalance) < 0.01) {
-				// Full settlement: use exact project balances
-				return projects.map(project => ({
-					id: project.projectId,
-					name: project.projectName,
-					originalBalance: Math.abs(project.balance),
-					amount: Math.abs(project.balance),
-					customAmount: this.projectCustomAmounts[project.projectId] || null,
-				}))
-			}
-
-			// Partial settlement: distribute proportionally with whole numbers
-			let remainingAmount = totalAmount
-			const projectAmounts = projects.map((project, index) => {
-				const proportion = Math.abs(project.balance) / totalProjectBalance
-				let amount
-
-				if (index === projects.length - 1) {
-					// Last project gets remaining amount to ensure total matches
-					amount = remainingAmount
-				} else {
-					// Round down to whole number for all other projects
-					amount = Math.floor(proportion * totalAmount)
-					remainingAmount -= amount
-				}
-
-				return {
-					id: project.projectId,
-					name: project.projectName,
-					originalBalance: Math.abs(project.balance),
-					amount: Math.max(0, amount), // Ensure non-negative
-					customAmount: this.projectCustomAmounts[project.projectId] || null,
-				}
-			})
-
-			return projectAmounts
+			const projects = this.currentSettlementPerson.projects.filter(p => p.currency === this.selectedCurrencyCode)
+			return splitSettlement(projects, this.settlementAmount, this.isPartialSettlement ? this.partialAmount : null)
+				.map(project => ({ ...project, customAmount: this.projectCustomAmounts[project.id] || null }))
 		},
 
 		// ============================================
@@ -1108,6 +1063,7 @@ export default {
 					id: project.id,
 					name: project.name,
 					originalBalance: project.originalBalance,
+					isPayment: project.isPayment,
 					billAmount,
 					remainingDebt: Math.max(0, project.originalBalance - billAmount),
 					// Include optional fields for display
@@ -1159,6 +1115,7 @@ export default {
 					const projectData = {
 						projectId: project.id,
 						billAmount: Math.abs(billAmount),
+						isPayment: project.isPayment,
 					}
 
 					// Add optional fields if they have been set
