@@ -6,7 +6,7 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions use calendar versioning, `YYYY.M.N` (year, month, release within that month), the same as [my Cospend fork](https://github.com/AkshayRao27/cospend-nc).
 
-## 2026.12.0 (unreleased)
+## 2026.12.0 (2026-12-10)
 
 First release. The cross-project balances view and settlement from my Cospend fork (up to 2026.10.x), moved to the plugin system that Cospend 4.4.0 introduced, so they work with stock Cospend.
 
