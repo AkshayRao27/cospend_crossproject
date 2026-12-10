@@ -12,7 +12,13 @@ It started as a feature of [my Cospend fork](https://github.com/AkshayRao27/cosp
 
 ## Contribute
 
-I work on this app in my spare time. If this app helped you cancel a recurring subscription fee, do consider supporting it! It's entirely optional.
+I work on this app in my spare time. If you'd like to help, most of these cost nothing:
+
+- ⭐ Star this repo. It helps other Cospend users find the app.
+- 👍 Rate it or leave a comment on the [app store](https://apps.nextcloud.com/apps/cospend_crossproject).
+- 🪲 Report bugs you run into (see [Reporting bugs](#reporting-bugs) for where they go).
+- 🌍 Translate it. The app's text is set up for translation, but there are no translations yet. If you'd like it in your language, open an issue.
+- ☕ If this app helped you (especially if it helped you get away from a recurring subscription fee) do consider supporting it! It's entirely optional.
 
 [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/akshay27) [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20me-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/akshay27) [![Support me on PayPal](https://img.shields.io/badge/PayPal-Support%20me-003087?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=EAR8B3LZK793A)
 
@@ -20,7 +26,7 @@ I work on this app in my spare time. If this app helped you cancel a recurring s
 
 ## Potential 🚩: Please read this before you install
 
-**Essentially all of the code in this app was written by Claude Code.** I've tested it on stock Cospend 4.6.0 and on my fork, in a desktop browser and on a phone, and I use it on my own prod instance.
+**Essentially all of the code in this app was written by Claude Code.** I've tested it on stock Cospend 4.6.1 and on my fork, in a desktop browser and on a phone, and I use it on my own prod instance.
 
 I know just enough programming to know how much I absolutely DO NOT know. I cannot review code that is THIS complex. I cannot run security tests or foresee how problematic it is going to be to maintain in the future.
 
@@ -55,7 +61,7 @@ If creating a bill fails partway through a settlement, the app stops there and t
 
 Requires Cospend 4.4.0 or later.
 
-Download `cospend_crossproject-<version>.tar.gz` from the [releases](https://github.com/AkshayRao27/cospend_crossproject/releases), extract it into your Nextcloud `apps/` (or `custom_apps/`) directory, and enable it:
+Install it from the Nextcloud [app store](https://apps.nextcloud.com/apps/cospend_crossproject) (Apps > Organization in your Nextcloud), or by hand: download `cospend_crossproject-<version>.tar.gz` from the [releases](https://github.com/AkshayRao27/cospend_crossproject/releases), extract it into your Nextcloud `apps/` (or `custom_apps/`) directory, and enable it:
 
 ```bash
 occ app:enable cospend_crossproject
